@@ -25,6 +25,7 @@ Claude Code was used to generate this entire thing, mainly because I do not have
   - No two same numbers touching
   - No 6 & 8 touching (also stops 6–6 and 8–8)
   - No 2 & 12 touching (also stops 2–2 and 12–12)
+  - No 6 or 8 on gold fields (Seafarers)
   - Desert in the centre (base boards)
   - Show or hide harbors
 - **Scenario notes** with the victory points and setup reminders for each scenario.

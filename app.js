@@ -313,7 +313,7 @@
       const numIds = cells.filter(c => TYPES[type[c.id]] && TYPES[type[c.id]].produces).map(c => c.id);
       const list = sc.numbers && sc.numbers.length === numIds.length ? sc.numbers : balancedNumbers(numIds.length);
       const red = n => n === 6 || n === 8, end = n => n === 2 || n === 12;
-      const numOk = (id, v, a) => cells[id].nb.every(n => {
+      const numOk = (id, v, a) => !(opts.noRedGold && type[id] === 'gold' && red(v)) && cells[id].nb.every(n => {
         const o = a[n];
         if (o === undefined) return true;
         if (opts.noSameNum && o === v) return false;
@@ -507,7 +507,7 @@
 
   // ---------- UI ----------
   const $ = id => document.getElementById(id);
-  const boxes = { noSameRes: 'rRes', noSameNum: 'rNum', noRed: 'rRed', noEnds: 'rEnd', desertCentre: 'rDes', ports: 'rPort' };
+  const boxes = { noSameRes: 'rRes', noSameNum: 'rNum', noRed: 'rRed', noEnds: 'rEnd', desertCentre: 'rDes', ports: 'rPort', noRedGold: 'rGold' };
   const KEY = 'catan-gen-settings-v2';
   const ZONE_NAMES = { all: '', main: 'Main island', small: 'Outer areas', inner: 'Inner hexes', outer: 'Outer ring' };
 
@@ -539,6 +539,7 @@
       const v = Math.max(0, Math.min(30, parseInt(inp.value, 10) || 0));
       inp.value = v;
       counts[inp.dataset.z][inp.dataset.t] = v;
+      syncControls();
       run(newSeed());
     }));
     updateTileSum();
@@ -580,6 +581,9 @@
     const desertOk = !grid && counts.all && counts.all.desert > 0;
     $('rDes').disabled = !desertOk;
     $('rDes').closest('label').classList.toggle('disabled', !desertOk);
+    const goldOk = Object.values(counts).some(z => z.gold > 0);
+    $('rGold').disabled = !goldOk;
+    $('rGold').closest('label').classList.toggle('disabled', !goldOk);
     $('notes').innerHTML = (sc.notes || []).map(n => `<li>${n}</li>`).join('');
     $('notesWrap').hidden = !(sc.notes || []).length;
   }
@@ -596,7 +600,8 @@
   }
 
   // URL hash: #<scenario>-<flags>-<rows>-<counts>-<seed>   (letters, digits and hyphens only)
-  const flagKeys = [...Object.keys(boxes), 'harborDefault'];
+  // new flags go on the end so older links still work
+  const flagKeys = ['noSameRes', 'noSameNum', 'noRed', 'noEnds', 'desertCentre', 'ports', 'harborDefault', 'noRedGold'];
   const zoneKeys = sc => Object.keys(sc.tiles);
   function encode(o, seed) {
     const sc = byId[o.scenario];
@@ -605,7 +610,7 @@
     return `${o.scenario}-${flagKeys.map(k => (o[k] ? 1 : 0)).join('')}-${o.rows}-${c}-${seed}`;
   }
   function decode(h) {
-    const m = /^#?([a-z0-9]+)-([01]{7})-(\d+)-([a-z0-9]+)-([a-z0-9]+)$/.exec(h);
+    const m = /^#?([a-z0-9]+)-([01]{7,8})-(\d+)-([a-z0-9]+)-([a-z0-9]+)$/.exec(h);
     if (!m || !byId[m[1]]) return null;
     const sc = byId[m[1]];
     const o = { scenario: m[1], rows: Number(m[3]) };
