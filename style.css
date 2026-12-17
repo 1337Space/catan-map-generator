@@ -126,3 +126,39 @@ footer { text-align: center; color: #fff; opacity: .7; font-size: 13px; padding:
   @keyframes pop { from { opacity: 0; transform: scale(.85); } }
 }
 .tile { transform-box: fill-box; transform-origin: center; }
+
+/* scenario controls */
+.field { display: grid; gap: 4px; margin-top: 8px; font-size: 14px; font-weight: 600; }
+.field[hidden] { display: none; }
+select {
+  font: 16px Figtree, system-ui, sans-serif;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  width: 100%;
+}
+select:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; }
+summary { font-weight: 800; cursor: pointer; min-height: 32px; }
+#tiles h3 { font-size: 14px; margin: 12px 0 4px; }
+.steppers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; }
+.step { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; }
+.step span { display: flex; align-items: center; gap: 6px; }
+.step i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.step input { width: 4em; font: 16px Figtree, system-ui, sans-serif; min-height: 40px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.tileSum { font-size: 13px; margin: 10px 0; }
+.tileSum.bad { color: var(--red); font-weight: 600; }
+#resetTiles { width: 100%; }
+
+#notesWrap { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+#notesWrap h2 { font-size: 16px; margin: 0 0 6px; }
+#notes { margin: 0; padding-left: 18px; font-size: 14px; }
+.tokens { font-size: 13px; opacity: .8; margin: 10px 0 0; word-spacing: 2px; }
+
+.hex.sea { stroke: #5b9fd0; stroke-width: 1.5; }
+.subLabel { font: 700 12px Figtree, sans-serif; fill: #fff; text-anchor: middle; }
+.fogMark { font: 800 30px Figtree, sans-serif; fill: #fff; text-anchor: middle; opacity: .85; }
