@@ -162,3 +162,4 @@ summary { font-weight: 800; cursor: pointer; min-height: 32px; }
 .hex.sea { stroke: #5b9fd0; stroke-width: 1.5; }
 .subLabel { font: 700 12px Figtree, sans-serif; fill: #fff; text-anchor: middle; }
 .fogMark { font: 800 30px Figtree, sans-serif; fill: #fff; text-anchor: middle; opacity: .85; }
+.hex.sea.fixed { fill: #245f8c; stroke-dasharray: 4 4; }

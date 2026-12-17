@@ -7,11 +7,11 @@ Claude Code was used to generate this entire thing, mainly because I do not have
 
 - **Base game boards**: 3–4 players (19 hexes, 18 number tokens, 9 harbors) and the 5–6 player extension (30 hexes, 28 tokens, 11 harbors).
 - **Harbor layout switch**: base-game harbor positions, or random positions and types.
-- **Seafarers** island maps with sea and gold field hexes:
+- **Seafarers** island maps on a hexagon-shaped sea frame like the rulebook (fixed sea hex at each side), with sea and gold field hexes:
   - New World (fully random islands)
   - Heading for New Shores (3 and 4 players)
   - The Four Islands (3 and 4 players)
-  - The Fog Islands (3 and 4 players), with fog hexes for the face-down stack
+  - The Fog Islands (3 and 4 players), with a diagonal band of fog hexes between two starting islands
   - Through the Desert (3 and 4 players), with the desert strip
   - The Wonders of Catan
 - **Traders & Barbarians** boards:

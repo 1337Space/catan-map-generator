@@ -35,7 +35,7 @@
   }
 
   // ---------- scenarios ----------
-  // shape: 'base' | 'big' (land-only island in a sea frame) or 'grid' (sea and land hexes, Seafarers style)
+  // shape: 'base' | 'big' (land-only island in a sea frame) or 'grid' (Seafarers: a bigger hexagon of sea and land hexes)
   // tiles: counts per zone. Zones: all, main/small (Seafarers home island / outer islands), inner/outer (rings).
   const base = { wood: 4, wool: 4, grain: 4, brick: 3, ore: 3, desert: 1 };
   const SCENARIOS = [
@@ -57,12 +57,12 @@
     { id: 'fi3', group: 'Seafarers', name: 'The Four Islands (3 players)', shape: 'grid', rows: 5, islands: 4,
       tiles: { all: { grain: 4, brick: 4, ore: 4, wool: 4, wood: 4 } }, harbors: harbors(4),
       notes: ['13 victory points.', '2 bonus points for your first settlement on each island other than your starting one.'] },
-    { id: 'fg4', group: 'Seafarers', name: 'The Fog Islands (4 players)', shape: 'grid', rows: 6, islands: 'split', fog: 12,
-      tiles: { main: { grain: 3, brick: 3, ore: 3, wool: 4, wood: 4 }, small: {} }, harbors: harbors(4),
-      notes: ['12 victory points.', 'Grey hexes are fog. Build the face-down stack from 2 sea, 2 gold, 2 grain, 2 brick, 2 ore, 1 wool, 1 wood and 10 number tokens.', 'Discovering a land hex gives you 1 of its resource.'] },
-    { id: 'fg3', group: 'Seafarers', name: 'The Fog Islands (3 players)', shape: 'grid', rows: 6, islands: 'split', fog: 12,
-      tiles: { main: { grain: 2, brick: 2, ore: 2, wool: 4, wood: 4 }, small: {} }, harbors: harbors(3),
-      notes: ['12 victory points.', 'Grey hexes are fog. Build the face-down stack from 2 sea, 2 gold, 2 grain, 2 brick, 2 ore, 1 wool, 1 wood and 10 number tokens.', 'Discovering a land hex gives you 1 of its resource.'] },
+    { id: 'fg4', group: 'Seafarers', name: 'The Fog Islands (4 players)', shape: 'grid', rows: 6, islands: 2, fog: 12,
+      tiles: { all: { grain: 3, brick: 3, ore: 3, wool: 4, wood: 4 } }, harbors: harbors(4),
+      notes: ['12 victory points.', 'Grey hexes are fog, between the two starting islands. Build the face-down stack from 2 sea, 2 gold, 2 grain, 2 brick, 2 ore, 1 wool, 1 wood and 10 number tokens.', 'Discovering a land hex gives you 1 of its resource.'] },
+    { id: 'fg3', group: 'Seafarers', name: 'The Fog Islands (3 players)', shape: 'grid', rows: 6, islands: 2, fog: 12,
+      tiles: { all: { grain: 2, brick: 2, ore: 2, wool: 4, wood: 4 } }, harbors: harbors(3),
+      notes: ['12 victory points.', 'Grey hexes are fog, between the two starting islands. Build the face-down stack from 2 sea, 2 gold, 2 grain, 2 brick, 2 ore, 1 wool, 1 wood and 10 number tokens.', 'Discovering a land hex gives you 1 of its resource.'] },
     { id: 'td4', group: 'Seafarers', name: 'Through the Desert (4 players)', shape: 'grid', rows: 6, islands: 'strip',
       tiles: { main: { desert: 3, grain: 2, brick: 4, ore: 2, wool: 4, wood: 5 }, small: { gold: 2, grain: 3, brick: 1, ore: 3, wool: 1 } }, harbors: harbors(4),
       notes: ['14 victory points.', 'The 3 deserts form a strip that cuts the land in two. Start on the near side; the far side and the small islands are new areas.', '2 bonus points for your first settlement in each new area.'] },
@@ -119,21 +119,21 @@
   const S = 50;                    // hex radius (centre to corner)
   const W = Math.sqrt(3) * S;      // distance between neighbour centres
 
+  // Seafarers boards are hexagons like the base game, just bigger: size 5 = 4,5,6,7,6,5,4 rows (35 playable hexes
+  // for 3 players), 6 = 5..8..5 (42, 4 players), 7 = 6..9..6 (49), 8 = 7..10..7 (56). The 2 frame sea hexes are extra.
+  const gridRows = size => { const a = size - 1; return [a, a + 1, a + 2, a + 3, a + 2, a + 1, a]; };
+
   function buildCells(shape, rows) {
     const cells = [];
-    if (shape === 'grid') {
-      const cols = 7;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          cells.push({ x: (c - (cols - 1) / 2 + (r % 2 ? 0.25 : -0.25)) * W, y: (r - (rows - 1) / 2) * 1.5 * S });
-        }
+    const lens = shape === 'grid' ? gridRows(rows) : shape === 'big' ? [3, 4, 5, 6, 5, 4, 3] : [3, 4, 5, 4, 3];
+    lens.forEach((len, r) => {
+      for (let i = 0; i < len; i++) {
+        const c = { x: (i - (len - 1) / 2) * W, y: (r - (lens.length - 1) / 2) * 1.5 * S };
+        // Seafarers frames have a fixed sea hex at each end of the middle row
+        if (shape === 'grid' && r === (lens.length - 1) / 2 && (i === 0 || i === len - 1)) c.fixedSea = true;
+        cells.push(c);
       }
-    } else {
-      const lens = shape === 'big' ? [3, 4, 5, 6, 5, 4, 3] : [3, 4, 5, 4, 3];
-      lens.forEach((len, r) => {
-        for (let i = 0; i < len; i++) cells.push({ x: (i - (len - 1) / 2) * W, y: (r - (lens.length - 1) / 2) * 1.5 * S });
-      });
-    }
+    });
     cells.forEach((c, i) => { c.id = i; });
     const near = (a, b) => Math.abs(a - b) < 1;
     // edge k faces direction 60k degrees; its corners are k and k+1 (at 60k-30 and 60k+30)
@@ -209,11 +209,13 @@
     const total = z => Object.values(counts[z] || {}).reduce((a, b) => a + b, 0);
     const fog = new Set();
     if (sc.fog) {
-      // fog fills the right-hand side of the map
-      cells.slice().sort((a, b) => b.x - a.x || a.y - b.y).slice(0, sc.fog).forEach(c => fog.add(c.id));
+      // fog is a diagonal band through the middle of the map, like the rulebook layout
+      const ang = (rnd() < 0.5 ? 60 : 120) * Math.PI / 180, dx = Math.cos(ang), dy = Math.sin(ang);
+      const off = c => Math.abs(c.x * dy - c.y * dx) + Math.abs(c.x * dx + c.y * dy) * 0.02;
+      cells.filter(c => !c.fixedSea).sort((a, b) => off(a) - off(b)).slice(0, sc.fog).forEach(c => fog.add(c.id));
     }
     const land = new Set(), zone = {};
-    const blocked = id => land.has(id) || fog.has(id) || cells[id].nb.some(n => land.has(n));
+    const blocked = id => land.has(id) || fog.has(id) || cells[id].fixedSea || cells[id].nb.some(n => land.has(n));
 
     function grow(size, starts, z) {
       const start = pick(starts, rnd);
@@ -224,7 +226,7 @@
       const others = new Set([...land]);
       add(start);
       while (mine.length < size) {
-        const options = [...front].filter(id => !land.has(id) && !fog.has(id) && !cells[id].nb.some(n => others.has(n)));
+        const options = [...front].filter(id => !land.has(id) && !fog.has(id) && !cells[id].fixedSea && !cells[id].nb.some(n => others.has(n)));
         if (!options.length) return false;
         // prefer compact shapes: cells touching more of this island
         const scored = options.map(id => [id, cells[id].nb.filter(n => zone[n] === z && mine.includes(n)).length + rnd() * 1.5]);
@@ -254,7 +256,7 @@
       [...land].sort((a, b) => cells[b].x - cells[a].x).slice(0, total('small')).forEach(id => { zone[id] = 'small'; });
     } else if (sc.islands === 'split') {
       const mainSize = total('main');
-      const starts = cells.filter(c => !fog.has(c.id) && !c.edge && c.ring <= 2).map(c => c.id);
+      const starts = cells.filter(c => !fog.has(c.id) && !c.edge && !c.fixedSea && c.ring <= 2).map(c => c.id);
       if (!grow(mainSize, starts.length ? starts : free(), 'main')) return null;
       for (const s of sizesFor(total('small'), 1, 3)) if (!grow(s, free(), 'small')) return null;
     } else {
@@ -432,22 +434,34 @@
     const { cells, type, nums, ports, fish } = board;
     const grid = byId[opts.scenario].shape === 'grid';
     const xs = cells.map(c => c.x), ys = cells.map(c => c.y);
-    const pad = grid ? S * 0.3 : S * (opts.ports ? 2.1 : 1.4);
-    const minX = Math.min(...xs) - W / 2 - pad, maxX = Math.max(...xs) + W / 2 + pad;
-    const minY = Math.min(...ys) - S - pad, maxY = Math.max(...ys) + S + pad;
-    svg.setAttribute('viewBox', `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
+    const pad = S * (opts.ports || fish.length ? 2.1 : 1.4);
+    let minX = Math.min(...xs) - W / 2 - pad, maxX = Math.max(...xs) + W / 2 + pad;
+    let minY = Math.min(...ys) - S - pad, maxY = Math.max(...ys) + S + pad;
 
-    if (!grid) {
+    if (grid) {
+      // Seafarers frame: one big flat-topped hexagon of sea around the board
+      const k = Math.sqrt(3) / 2;
+      let R = 0;
+      cells.forEach(c => [0, 1, 2, 3, 4, 5].forEach(i => {
+        const [x, y] = corner(c, i);
+        R = Math.max(R, Math.abs(y) / k, Math.abs(x) + Math.abs(y) / Math.sqrt(3));
+      }));
+      R += 12;
+      const pts = [0, 1, 2, 3, 4, 5].map(i => `${R * Math.cos(i * Math.PI / 3)},${R * Math.sin(i * Math.PI / 3)}`).join(' ');
+      el('polygon', { points: pts, fill: '#245f8c', stroke: '#e9d9a6', 'stroke-width': 10, 'stroke-linejoin': 'round' }, svg);
+      minX = -R - 10; maxX = R + 10; minY = -R * k - 10; maxY = R * k + 10;
+    } else {
       const frame = el('g', {}, svg);
       cells.forEach(c => el('polygon', { points: hexPts(c, S + 14), fill: '#e9d9a6' }, frame));
     }
+    svg.setAttribute('viewBox', `${minX} ${minY} ${maxX - minX} ${maxY - minY}`);
     const under = el('g', {}, svg);   // sea hexes
     const ports_g = el('g', {}, svg);
     const tiles = el('g', {}, svg);
 
     cells.forEach((c, i) => {
       const t = type[c.id];
-      if (t === 'sea') { el('polygon', { points: hexPts(c), class: 'hex sea', fill: TYPES.sea.color }, under); return; }
+      if (t === 'sea') { el('polygon', { points: hexPts(c), class: 'hex sea' + (c.fixedSea ? ' fixed' : ''), fill: TYPES.sea.color }, under); return; }
       const g = el('g', { class: 'tile', style: `animation-delay:${i * 15}ms` }, tiles);
       if (t === 'fog') {
         el('polygon', { points: hexPts(c), class: 'hex', fill: '#9aa5ad' }, g);
@@ -507,7 +521,7 @@
   function cellCount(sc, rows) {
     if (sc.shape === 'base') return 19;
     if (sc.shape === 'big') return 30;
-    return 7 * rows;
+    return gridRows(rows).reduce((a, b) => a + b, 0) - 2;
   }
 
   function renderTileEditor() {
