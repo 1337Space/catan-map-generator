@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Catan map generator</title>
-<meta name="claude:search" content="A random board generator for the Catan board game. Pick the classic 3-4 player board or the 5-6 player extension, tick optional house rules such as no matching resources or numbers side by side, and press Generate to get a fair hex map with number tokens and harbors. Looks like a hex tile island on a blue sea with a settings panel and a pip count per resource.">
+<meta name="claude:search" content="A random board generator for the Catan board game. Pick the classic 3-4 or 5-6 player board, a Seafarers island scenario or a Traders and Barbarians scenario, adjust how many of each tile to use, tick optional house rules such as no matching resources or numbers side by side, and press Generate to get a fair hex map with number tokens, sea, gold fields and harbors. Looks like a hex tile island on a blue sea with a settings panel and a pip count per resource.">
 <meta name="description" content="Random Catan board generator with optional house rules.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,7 +14,7 @@
 <body>
 <header>
   <h1>Catan map generator</h1>
-  <p>Shuffle a fresh island. Tick the house rules you play with.</p>
+  <p>Shuffle a fresh island for the base game, Seafarers or Traders &amp; Barbarians.</p>
 </header>
 
 <main>
@@ -30,9 +30,24 @@
     </div>
 
     <fieldset>
-      <legend>Board</legend>
-      <label class="radio"><input type="radio" name="size" value="4" checked> 3–4 players (19 hexes)</label>
-      <label class="radio"><input type="radio" name="size" value="6"> 5–6 players (30 hexes)</label>
+      <legend>Game</legend>
+      <label class="field">Scenario
+        <select id="scenario"></select>
+      </label>
+      <label class="field" id="rowsWrap" hidden>Map size
+        <select id="rows">
+          <option value="5">Small: 35 hexes (3 players)</option>
+          <option value="6">Standard: 42 hexes (4 players)</option>
+          <option value="7">Large: 49 hexes</option>
+          <option value="8">Extra large: 56 hexes</option>
+        </select>
+      </label>
+      <label class="field" id="harborModeWrap">Harbor layout
+        <select id="harborMode">
+          <option value="default">Base game positions</option>
+          <option value="random">Random</option>
+        </select>
+      </label>
     </fieldset>
 
     <fieldset>
@@ -41,9 +56,21 @@
       <label><input type="checkbox" id="rNum" checked> No two same numbers touching</label>
       <label><input type="checkbox" id="rRed" checked> No 6 &amp; 8 touching</label>
       <label><input type="checkbox" id="rEnd"> No 2 &amp; 12 touching</label>
+      <label><input type="checkbox" id="rGold" checked> No 6 or 8 on gold fields</label>
       <label><input type="checkbox" id="rDes"> Desert in the centre</label>
       <label><input type="checkbox" id="rPort" checked> Show harbors</label>
     </fieldset>
+
+    <details id="tileBox">
+      <summary>Tiles</summary>
+      <div id="tiles"></div>
+      <button id="resetTiles" type="button">Reset to scenario</button>
+    </details>
+
+    <div id="notesWrap" hidden>
+      <h2>Scenario notes</h2>
+      <ul id="notes"></ul>
+    </div>
 
     <div id="stats" aria-label="Pips per resource"></div>
     <p class="hint">Press <kbd>Space</kbd> to generate. Pips (dots) show how often a number is rolled: 6 and 8 have 5, 2 and 12 have 1.</p>
